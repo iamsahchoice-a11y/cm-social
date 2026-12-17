@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CM.SOCIAL — Task & Payment Exchange</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .logo { font-size: 1.35rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    .balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { background: #0f172a; padding: 12px; border-radius: 10px; text-align: center; }
+    .stat small { color: var(--muted); display: block; margin-bottom: 4px; }
+    .stat strong { font-size: 1.25rem; color: var(--ok); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
+    .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #1e293b; color: var(--text); font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: var(--accent); color: #0f172a; }
+    .section { display: none; }
+    .section.active { display: block; }
+    label { display: block; margin: 8px 0 4px; font-size: 0.88rem; color: var(--muted); }
+    input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); }
+    button.btn { width: 100%; margin-top: 10px; padding: 11px; border: none; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; }
+    button.btn-ok { background: var(--ok); }
+    .service-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f172a; border-radius: 8px; margin-top: 8px; }
+    .service-item small { color: var(--muted); display: block; }
+    .msg { font-size: 0.85rem; margin-top: 8px; color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">CM.SOCIAL</div>
+      <a href="admin.html" style="color:var(--muted); text-decoration:none; font-size:0.85rem;">Admin</a>
+    </header>
+
+    <div class="card">
+      <div class="balance-grid">
+        <div class="stat">
+          <small>ব্যালেন্স (BDT)</small>
+          <strong id="balBdt">৳0.00</strong>
+        </div>
+        <div class="stat">
+          <small>ব্যালেন্স (USDT)</small>
+          <strong id="balUsdt">$0.00</strong>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:8px; font-size:0.8rem; color:var(--muted);">
+        রেট: 1 USDT = ৳<span id="rateText">124.36</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('tasks', this)">Tasks</button>
+      <button class="tab" onclick="showTab('accounts', this)">Accounts</button>
+      <button class="tab" onclick="showTab('deposit', this)">Deposit</button>
+      <button class="tab" onclick="showTab('withdraw', this)">Withdraw</button>
+    </div>
+
+    <div id="tasks" class="section active card">
+      <h3 style="margin:0 0 8px;">লাইভ সার্ভিস ও টাস্ক</h3>
+      <button class="btn" onclick="loadServices()">লাইভ সার্ভিস লোড করুন</button>
+      <div id="serviceList" class="msg">সার্ভিস দেখতে উপরের বাটনে চাপ দিন।</div>
+    </div>
+
+    <div id="accounts" class="section card">
+      <h3 style="margin:0 0 8px;">সোশ্যাল অ্য
