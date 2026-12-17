@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CM.SOCIAL — Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--warn); }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    label { display: block; margin: 8px 0 4px; font-size: 0.88rem; color: var(--muted); }
+    input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); }
+    button { padding: 9px 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-primary { width: 100%; margin-top: 10px; background: var(--accent); color: #0f172a; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-no { background: var(--danger); color: #fff; }
+    .tx-item { background: #0f172a; padding: 10px; border-radius: 8px; margin-top: 8px; }
+    .tx-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .status { font-size: 0.8rem; color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">CM.SOCIAL ADMIN</div>
+      <a href="index.html" style="color:var(--accent); text-decoration:none; font-size:0.88rem;">User View</a>
+    </header>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;">কনফিগারেশন ও রেট</h3>
+      <label>Cloudflare Worker Proxy URL</label>
+      <input id="proxyInput" />
+      <label>USDT → BDT রেট</label>
+      <input id="rateInput" type="number" step="0.01" />
+      <button class="btn btn-primary" onclick="saveConfig()">সেটিংস সেভ করুন</button>
+      <div id="cfgMsg" class="status" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;">ডিপোজিট ও উইথড্র রিকোয়েস্ট</h3>
+      <div id="txList" class="status">লোড হচ্ছে...</div>
+    </div>
+  </div>
+
+  <script>
+    const defaultProxy = "https://black-frog-95fecm-social-proxy.iamsahchoice.workers.dev";
+    document.getElementById("proxyInput").value = localStorage.getItem("cm_proxy") || defaultProxy;
+    document.getElementById("rateInput").value = localStorage.getItem("cm_rate") || "124.36";
+
+    function saveConfig() {
+      const p = document.getElementById("proxyInput").value.trim();
+      const r = parseFloat(document.getElementById("rateInput").value || "124.36");
+      if (p) localStorage.setItem("cm_proxy", p);
+      if (r > 0) localStorage.setItem("cm_rate", String(r));
+      document.getElementById("cfgMsg").textContent = "সেটিংস সেভ হয়েছে!";
+    }
+
+    function getState() {
+      return JSON.parse(localStorage.getItem("cm_state") || JSON.stringify({
+        balanceBdt: 0,
+        accounts: [],
+        txs: []
+      }));
+    }
+
+    function saveState(s) {
+      localStorage.setItem("cm_state", JSON.stringify(s));
+      renderTxs();
+    }
+
+    function decideTx(id, approve) {
+      const s = getState();
+      const tx = s.txs.find(x => x.id === id);
+      if (!tx || tx.status !== "pending") return;
+      if (approve) {
+        if (tx.type === "deposit") s.balanceBdt = Number(s.balanceBdt || 0) + Number(tx.amount || 0);
+        if (tx.type === "withdraw") s.balanceBdt = Math.max(0, Number(s.balanceBdt || 0) - Number(tx.amount || 0));
+        tx.status = "approved";
+      } else {
+        tx.status = "rejected";
+      }
+      saveState(s);
+    }
+
+    function renderTxs() {
+      const s = getState();
+      const box = document.getElementById("txList");
+      if (!s.txs || !s.txs.length) {
+        box.textContent = "এখনো কোনো Deposit/Withdraw রিকোয়েস্ট নেই।";
+        return;
+      }
+      box.innerHTML = s.txs.map(tx => `
+        <div class="tx-item">
+          <div><strong>${tx.type.toUpperCase()}</strong> — ৳${Number(tx.amount).toFixed(2)} (${tx.method})</div>
+          <div class="status">Ref: ${tx.ref} | Status: ${tx.status} | ${tx.time}</div>
+          ${tx.status === "pending" ? `
+            <div class="tx-actions">
+              <button class="btn-ok" onclick="decideTx(${tx.id}, true)">Approve</button>
+              <button class="btn-no" onclick="decideTx(${tx.id}, false)">Reject</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    renderTxs();
+  </script>
+</body>
+</html>
